@@ -502,7 +502,7 @@ app.use((req, res, next) => {
       if (req.params.id !== article.id || req.path.endsWith('/')) return res.redirect(308, '/blog/' + encodeURIComponent(article.id));
       const pubDateIso = new Date(article.publishedAt).toISOString();
       const modDateIso = getArticleLastMod(article);
-      const description = article.excerpt || article.subtitle || article.title;
+      const description = (article.excerpt || article.subtitle || article.title).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
       const imageUrl = article.coverImage?.url || 'https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?auto=format&fit=crop&w=1200&q=80';
 
       const blogPostingLd = buildBlogPostingJsonLd(siteUrl, article, DEFAULT_SITE_NAME);
@@ -534,6 +534,8 @@ app.use((req, res, next) => {
 
       // 4. Remove duplicate static OpenGraph & Twitter tags
       template = template
+        .replace(/<meta property="og:(site_name|image:width|image:height|image:alt)"[^>]*>/gi, '')
+        .replace(/<meta name="twitter:card"[^>]*>/gi, '')
         .replace(/<meta property="og:type"[^>]*>/gi, '')
         .replace(/<meta property="og:title"[^>]*>/gi, '')
         .replace(/<meta property="og:description"[^>]*>/gi, '')
@@ -550,7 +552,7 @@ app.use((req, res, next) => {
     <meta property="og:site_name" content="${escapeHtml(DEFAULT_SITE_NAME)}" />
     <meta property="og:title" content="${escapeHtml(article.title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
-    <meta property="og:image" content="${imageUrl}" />
+    <meta property="og:image" content="${escapeHtml(imageUrl)}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="${escapeHtml(article.title)}" />
@@ -560,7 +562,7 @@ app.use((req, res, next) => {
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(article.title)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />
-    <meta name="twitter:image" content="${imageUrl}" />
+    <meta name="twitter:image" content="${escapeHtml(imageUrl)}" />
     
     <!-- Schema.org BlogPosting JSON-LD -->
     <script type="application/ld+json">
@@ -578,7 +580,7 @@ ${JSON.stringify(breadcrumbLd, null, 2).replace(/</g, '\\u003c')}
       const semanticSsrBody = renderSemanticSsrBody(article);
       template = template.replace('<div id="root"></div>', `<div id="root">${semanticSsrBody}</div>`);
 
-      res.status(200).set('Content-Type', 'text/html; charset=utf-8');
+      res.status(200).set({'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age=0, s-maxage=60, stale-while-revalidate=30'});
       return res.send(template);
     }
 
@@ -592,7 +594,7 @@ ${JSON.stringify(breadcrumbLd, null, 2).replace(/</g, '\\u003c')}
     }
 
     template = template.replace(/<meta property="og:type"[^>]*>/i, '<meta property="og:type" content="website" />');
-    template = template.replace('</head>', `<meta property="og:url" content="${siteUrl}/" />\n</head>`);
+    template = template.replace(/<meta property="og:url"[^>]*>/gi, '').replace('</head>', `<meta property="og:url" content="${siteUrl}/" />\n</head>`);
     const homeCanonical = `<link rel="canonical" href="${siteUrl}/" />`;
     if (template.includes('<link rel="canonical"')) {
       template = template.replace(/<link rel="canonical"[^>]*>/i, homeCanonical);
@@ -604,13 +606,16 @@ ${JSON.stringify(breadcrumbLd, null, 2).replace(/</g, '\\u003c')}
     try {
       const articles = await getPublishedArticles();
       const listSsrBody = renderSemanticSsrList(articles);
+      const schema = {"@context":"https://schema.org","@type":"CollectionPage",name:DEFAULT_SITE_NAME,
+        url:siteUrl+"/",mainEntity:{"@type":"ItemList",itemListElement:articles.map((a,i)=>({"@type":"ListItem",position:i+1,url:siteUrl+"/blog/"+encodeURIComponent(a.id),name:a.title}))}};
+      template = template.replace('</head>', () => `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script></head>`);
       template = template.replace('<div id="root"></div>', `<div id="root">${listSsrBody}</div>`);
     } catch (e) {
       console.error('[SEO Homepage List Render Failed]', e);
       throw e;
     }
 
-    res.status(200).set('Content-Type', 'text/html; charset=utf-8');
+    res.status(200).set({'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age=0, s-maxage=60, stale-while-revalidate=30'});
     return res.send(template);
   }
 
@@ -627,7 +632,7 @@ ${JSON.stringify(breadcrumbLd, null, 2).replace(/</g, '\\u003c')}
       const siteUrl = normalizeSiteUrl(getSiteUrl(req));
       const articles = await getPublishedArticles();
       const xml = generateSitemapXml(siteUrl, articles);
-      res.type('application/xml; charset=utf-8');
+      res.type('application/xml; charset=utf-8').set('Cache-Control','public, max-age=0, s-maxage=60, stale-while-revalidate=30');
       res.status(200).send(xml);
     } catch (err) {
       console.error('[Sitemap generation error]', err);

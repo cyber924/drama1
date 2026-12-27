@@ -1,3 +1,4 @@
+import { isPublicPublication } from "./publication";
 import {articleUrl} from './site';
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { initializeFirestore, collection, getDocs, Firestore } from 'firebase/firestore';
@@ -157,7 +158,8 @@ export async function fetchArticlesFromHub(): Promise<FirebaseArticleDoc[]> {
       const data = doc.data();
       
       // Determine mapped category
-      const rawCategory = data.category || '';
+      const rawCategory = typeof data.category === 'string' ? data.category : '';
+      if (!isPublicPublication(data)) return;
       
       // Strict Filter: Only get '연예/드라마' posts as requested! Skip economy, travel, etc.
       if (!rawCategory.includes('드라마') && !rawCategory.includes('연예')) {

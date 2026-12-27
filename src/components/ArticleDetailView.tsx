@@ -280,7 +280,7 @@ export const ArticleDetailView: React.FC<ArticleDetailViewProps> = ({
         {/* Author Byline & Meta Info */}
         <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-slate-200">
           <div className="flex items-center gap-3.5">
-            <img
+            <img loading="lazy" decoding="async"
               src={article.author.avatar}
               alt={article.author.name}
               referrerPolicy="no-referrer"
@@ -314,7 +314,7 @@ export const ArticleDetailView: React.FC<ArticleDetailViewProps> = ({
       <div className="max-w-5xl mx-auto px-4 sm:px-6 mb-12">
         <figure className="space-y-2">
           <div className="overflow-hidden rounded-2xl bg-stone-200 aspect-16/9 shadow-sm">
-            <img
+            <img fetchPriority="high" decoding="async"
               src={article.coverImage.url}
               alt={article.coverImage.alt}
               referrerPolicy="no-referrer"
@@ -455,7 +455,7 @@ export const ArticleDetailView: React.FC<ArticleDetailViewProps> = ({
 
               {/* Banner Visual matching Torishop uploaded theme */}
               <div className="rounded-xl overflow-hidden relative h-[340px] bg-amber-950 border border-amber-500/40 shadow-inner group-hover:border-amber-400 transition-colors flex items-center justify-center">
-                <img 
+                <img loading="lazy" decoding="async" 
                   src="https://imagehub-2vhv.vercel.app/api/images/7iLRc6oD_1792045659147" 
                   alt="토리샵 행운 복권 이벤트" 
                   referrerPolicy="no-referrer"
@@ -539,7 +539,7 @@ export const ArticleDetailView: React.FC<ArticleDetailViewProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <figure className="space-y-1.5">
                       <div className="aspect-4/3 rounded-lg overflow-hidden bg-slate-100">
-                        <img 
+                        <img loading="lazy" decoding="async" 
                           src={block.leftImage.url} 
                           alt={block.leftImage.caption}
                           referrerPolicy="no-referrer"
@@ -553,7 +553,7 @@ export const ArticleDetailView: React.FC<ArticleDetailViewProps> = ({
 
                     <figure className="space-y-1.5">
                       <div className="aspect-4/3 rounded-lg overflow-hidden bg-slate-100">
-                        <img 
+                        <img loading="lazy" decoding="async" 
                           src={block.rightImage.url} 
                           alt={block.rightImage.caption}
                           referrerPolicy="no-referrer"
@@ -721,7 +721,7 @@ export const ArticleDetailView: React.FC<ArticleDetailViewProps> = ({
 
           {/* Author Extended Profile Box */}
           <div className="my-8 p-6 bg-white rounded-xl border border-slate-200 flex flex-col sm:flex-row gap-5 items-start shadow-xs">
-            <img
+            <img loading="lazy" decoding="async"
               src={article.author.avatar}
               alt={article.author.name}
               referrerPolicy="no-referrer"

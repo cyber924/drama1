@@ -35,7 +35,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
         className="group flex flex-col sm:flex-row gap-5 p-5 bg-white hover:bg-white rounded-xl border border-slate-200 hover:border-blue-400 shadow-xs hover:shadow-md transition-all cursor-pointer font-pretendard no-underline text-inherit block"
       >
         <div className="sm:w-1/3 shrink-0 overflow-hidden rounded-lg aspect-16/10 bg-slate-100 relative">
-          <img
+          <img loading="lazy" decoding="async"
             src={article.coverImage.url}
             alt={article.coverImage.alt}
             referrerPolicy="no-referrer"
@@ -70,7 +70,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
 
           <div className="pt-3 mt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
             <div className="flex items-center gap-2">
-              <img
+              <img loading="lazy" decoding="async"
                 src={article.author.avatar}
                 alt={article.author.name}
                 referrerPolicy="no-referrer"
@@ -105,7 +105,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
       className="group flex flex-col bg-white hover:bg-white rounded-xl border border-slate-200 hover:border-blue-400 shadow-xs hover:shadow-md transition-all cursor-pointer overflow-hidden font-pretendard no-underline text-inherit block"
     >
       <div className="aspect-16/10 w-full overflow-hidden bg-slate-100 relative">
-        <img
+        <img loading="lazy" decoding="async"
           src={article.coverImage.url}
           alt={article.coverImage.alt}
           referrerPolicy="no-referrer"
@@ -141,7 +141,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
 
         <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
           <div className="flex items-center gap-2">
-            <img
+            <img loading="lazy" decoding="async"
               src={article.author.avatar}
               alt={article.author.name}
               referrerPolicy="no-referrer"

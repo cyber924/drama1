@@ -42,7 +42,7 @@ export const HeroLeadArticle: React.FC<HeroLeadArticleProps> = ({
         {/* Left: Unsplash Editorial Visual */}
         <div className="lg:col-span-7 relative group overflow-hidden rounded-xl">
           <div className="aspect-16/10 sm:aspect-16/9 overflow-hidden bg-slate-100">
-            <img
+            <img fetchPriority="high" decoding="async"
               src={article.coverImage.url}
               alt={article.coverImage.alt}
               referrerPolicy="no-referrer"
@@ -103,7 +103,7 @@ export const HeroLeadArticle: React.FC<HeroLeadArticleProps> = ({
           {/* Byline and Action */}
           <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <img
+              <img loading="lazy" decoding="async"
                 src={article.author.avatar}
                 alt={article.author.name}
                 referrerPolicy="no-referrer"

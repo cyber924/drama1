@@ -23,7 +23,6 @@ import {
 } from './data/mockArticles';
 import { EditorialCategory, FirebaseArticleDoc, ThemeMode } from './types';
 import { THEME_OPTIONS } from './data/themes';
-import { fetchArticlesFromHub } from './lib/firebase';
 import { getPublishedArticles, getArticleById } from './lib/articlesService';
 import { 
   Tv, 
@@ -59,7 +58,8 @@ export default function App() {
       if (pathname.startsWith('/blog/')) {
         const id = pathname.replace(/^\/blog\//, '').replace(/\/$/, '');
         if (id) {
-          const found = await getArticleById(id);
+          const found = await getArticleById(id).catch(error => { console.error('Article route read failed:', error); return undefined; });
+          if (found === undefined) return;
           if (found) {
             setSelectedArticle(found);
             setIsNotFound(false);
@@ -82,11 +82,15 @@ export default function App() {
 
   // Fetch live articles from remote AI Webzine Hub on mount
   useEffect(() => {
+    let disposed = false;
+    let busy = false;
     async function syncData() {
+      if (disposed || busy || document.hidden) return;
+      busy = true;
       setIsSyncing(true);
       try {
         const allPosts = await getPublishedArticles(true);
-        if (allPosts && allPosts.length > 0) {
+        if (!disposed && allPosts) {
           setArticles(allPosts);
           setSyncCount(allPosts.length);
           
@@ -99,6 +103,7 @@ export default function App() {
               setSelectedArticle(found);
               setIsNotFound(false);
             } else {
+              setSelectedArticle(null);
               setIsNotFound(true);
             }
           }
@@ -106,10 +111,15 @@ export default function App() {
       } catch (error) {
         console.error('Articles synchronization failed:', error);
       } finally {
-        setIsSyncing(false);
+        busy = false;
+        if (!disposed) setIsSyncing(false);
       }
     }
-    syncData();
+    void syncData();
+    const timer = window.setInterval(syncData, 60_000);
+    window.addEventListener('focus', syncData);
+    document.addEventListener('visibilitychange', syncData);
+    return () => { disposed = true; window.clearInterval(timer); window.removeEventListener('focus', syncData); document.removeEventListener('visibilitychange', syncData); };
   }, []);
 
   const navigateToArticle = (art: FirebaseArticleDoc) => {

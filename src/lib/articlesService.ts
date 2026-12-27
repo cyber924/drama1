@@ -1,3 +1,4 @@
+import { isPublicPublication } from "./publication";
 /**
  * @file articlesService.ts
  * Unified service for retrieving public published articles from Firestore & Webzine Hub.
@@ -14,6 +15,7 @@ interface LiveCacheEntry {
 }
 
 let liveArticlesCache: LiveCacheEntry | null = null;
+let pendingFetch: Promise<FirebaseArticleDoc[]> | null = null;
 const CACHE_TTL_MS = 20 * 1000; // 20 seconds cache for high responsiveness and Firestore safety
 
 /**
@@ -42,31 +44,7 @@ export function getArticleLastMod(article: FirebaseArticleDoc | any): string {
  * Validates if an article is public, published, and not scheduled for future.
  */
 export function isArticlePubliclyIndexable(article: any): boolean {
-  if (!article || !article.id) return false;
-
-  // Exclude deleted
-  if (article.deleted === true || article.isDeleted === true) return false;
-
-  // Exclude draft or private
-  if (['draft','private','deleted','archived'].includes(article.status)) return false;
-  if (article.isPublic === false || ['private','draft'].includes(article.visibility)) return false;
-  if (article.isPublished === false) return false;
-
-  // Exclude noindex
-  if (article.seo?.robots && article.seo.robots.includes('noindex')) return false;
-
-  // Exclude future scheduled posts
-  const now = Date.now();
-  const publishAt = article.publishAt || article.publishedAt;
-  if (publishAt) {
-    const pubTime = new Date(publishAt).getTime();
-    // Allow up to 1 minute clock drift
-    if (!isNaN(pubTime) && pubTime > now + 60000) {
-      return false;
-    }
-  }
-
-  return true;
+  return !!article?.id && isPublicPublication(article);
 }
 
 /**
@@ -81,7 +59,10 @@ export async function getPublishedArticles(forceRefresh = false, includeMocks = 
     liveArticles = liveArticlesCache.articles;
   } else {
     try {
-      liveArticles = await fetchArticlesFromHub();
+      if (!pendingFetch) {
+        pendingFetch = fetchArticlesFromHub().finally(() => { pendingFetch = null; });
+      }
+      liveArticles = await pendingFetch;
       liveArticlesCache = {
         timestamp: now,
         articles: liveArticles
