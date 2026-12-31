@@ -259,7 +259,7 @@ app.use((req, res, next) => {
 출력 데이터는 오직 명세에 맞는 JSON 포맷의 배열이어야 해. 다른 군더더기 텍스트 없이 JSON 배열만 출력해줘.`;
 
       const response = await ai.models.generateContent({
-        model: "gemini-3.8-flash",
+        model: "gemini-3.5-flash-lite",
         contents: prompt,
         config: {
           tools: [{ googleSearch: {} }],
